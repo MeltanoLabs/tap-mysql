@@ -211,7 +211,7 @@ class TapMySQL(SQLTap):
             password=config["password"],
             host=config["host"],
             port=config["port"],
-            database=config["database"],
+            database=config.get("database"),
             query=config.get("sqlalchemy_options"),  # type: ignore[arg-type]
         )
         return cast(str, sqlalchemy_url)
