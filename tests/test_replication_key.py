@@ -1,5 +1,5 @@
 """Tests standard tap features using the built-in SDK tests library."""
-# flake8: noqa
+# ruff: noqa: ANN001, ANN201, D205, DTZ001, F401, I001
 
 import json
 

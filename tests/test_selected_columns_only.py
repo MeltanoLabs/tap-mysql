@@ -1,6 +1,6 @@
 """Tests selected columns only from stream."""
 
-# flake8: noqa
+# ruff: noqa: ANN001, ANN201, D101, D102, F541, PTH123, S101, SIM102, UP015
 import json
 
 import pytest
