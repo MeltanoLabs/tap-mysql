@@ -22,6 +22,9 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 
+DEFAULT_MYSQL_PORT = 3306
+
+
 class TapMySQL(SQLTap):
     """Singer tap for MySQL."""
 
@@ -67,7 +70,7 @@ class TapMySQL(SQLTap):
         th.Property(
             "port",
             th.IntegerType,
-            default=3306,
+            default=DEFAULT_MYSQL_PORT,
             description=(
                 "The port on which mysql is awaiting connection. "
                 "Note if sqlalchemy_url is set this will be ignored."
@@ -203,7 +206,7 @@ class TapMySQL(SQLTap):
             config: The configuration for the connector.
         """
         if config.get("sqlalchemy_url"):
-            return cast(str, config["sqlalchemy_url"])
+            return cast("str", config["sqlalchemy_url"])
 
         sqlalchemy_url = URL.create(
             drivername="mysql+pymysql",
@@ -214,7 +217,7 @@ class TapMySQL(SQLTap):
             database=config["database"],
             query=config.get("sqlalchemy_options"),  # type: ignore[arg-type]
         )
-        return cast(str, sqlalchemy_url)
+        return cast("str", sqlalchemy_url)
 
     @cached_property
     def connector(self) -> MySQLConnector:
@@ -276,17 +279,15 @@ class TapMySQL(SQLTap):
         Returns:
             The new URL to connect to, using the tunnel.
         """
-        if key_data := ssh_config.get("private_key"):
-            private_key = self.guess_key_type(key_data)
-        else:
-            private_key = None
-
         self.ssh_tunnel: SSHTunnelForwarder = SSHTunnelForwarder(
             ssh_address_or_host=(ssh_config["host"], ssh_config["port"]),
             ssh_username=ssh_config["username"],
             ssh_pkey=self.guess_key_type(ssh_config["private_key"]),
             ssh_private_key_password=ssh_config.get("private_key_password"),
-            remote_bind_address=(url.host, url.port),
+            remote_bind_address=(
+                url.host,
+                url.port if url.port is not None else DEFAULT_MYSQL_PORT,
+            ),
         )
         self.ssh_tunnel.start()
         self.logger.info("SSH Tunnel started")
