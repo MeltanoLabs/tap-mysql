@@ -279,13 +279,15 @@ class TapMySQL(SQLTap):
         Returns:
             The new URL to connect to, using the tunnel.
         """
-        remote_port = url.port if url.port is not None else DEFAULT_MYSQL_PORT
         self.ssh_tunnel: SSHTunnelForwarder = SSHTunnelForwarder(
             ssh_address_or_host=(ssh_config["host"], ssh_config["port"]),
             ssh_username=ssh_config["username"],
             ssh_pkey=self.guess_key_type(ssh_config["private_key"]),
             ssh_private_key_password=ssh_config.get("private_key_password"),
-            remote_bind_address=(url.host, remote_port),
+            remote_bind_address=(
+                url.host,
+                url.port if url.port is not None else DEFAULT_MYSQL_PORT,
+            ),
         )
         self.ssh_tunnel.start()
         self.logger.info("SSH Tunnel started")
