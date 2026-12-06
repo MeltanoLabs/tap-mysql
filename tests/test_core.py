@@ -1,4 +1,4 @@
-# flake8: noqa
+# ruff: noqa: ANN001, ANN201, D100, D101, D102, D103, D205, D415, DTZ001, FURB157, N801, PTH123, S101, SIM117, SIM300
 
 import copy
 import datetime

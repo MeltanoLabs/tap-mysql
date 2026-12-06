@@ -7,17 +7,17 @@ from typing import TYPE_CHECKING, Any
 
 import singer_sdk.helpers._typing
 import sqlalchemy
-from sqlalchemy.types import TypeDecorator, DateTime, Date
 from singer_sdk import SQLConnector, SQLStream
 from singer_sdk import typing as th
 from singer_sdk._singerlib import CatalogEntry, MetadataMapping, Schema
 from singer_sdk.helpers._typing import TypeConformanceLevel
 from sqlalchemy import text
+from sqlalchemy.types import Date, DateTime, TypeDecorator
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from sqlalchemy.engine import Engine
+    from sqlalchemy.engine import Dialect, Engine
     from sqlalchemy.engine.reflection import Inspector, ReflectedPrimaryKeyConstraint
 
 
@@ -444,7 +444,6 @@ class MySQLStream(SQLStream):
             elif isinstance(column.type, Date):
                 column.type = ZeroDateToNull()
 
-
         query = table.select()
         if self.replication_key:
             replication_key_col = table.columns[self.replication_key]
@@ -463,28 +462,52 @@ class MySQLStream(SQLStream):
             for row in result.mappings():
                 yield dict(row)
 
+
 class ZeroDateTimeToNull(TypeDecorator):
+    """Convert the MySQL zero datetime to a null result."""
+
     impl = DateTime
     cache_ok = True
 
-    def process_bind_param(self, value, dialect):
-        return value  # normal binding for insert/update
+    def process_bind_param(
+        self,
+        value: datetime.datetime | None,
+        dialect: Dialect,  # noqa: ARG002
+    ) -> datetime.datetime | None:
+        """Pass bound values through to the underlying SQL type."""
+        return value
 
-    def process_result_value(self, value, dialect):
-        if value is not None and str(value) == '0000-00-00 00:00:00':
+    def process_result_value(
+        self,
+        value: datetime.datetime | str | None,
+        dialect: Dialect,  # noqa: ARG002
+    ) -> datetime.datetime | str | None:
+        """Return null for the zero datetime sentinel."""
+        if value is not None and str(value) == "0000-00-00 00:00:00":
             return None
-        else:
-            return value
+        return value
+
 
 class ZeroDateToNull(TypeDecorator):
+    """Convert the MySQL zero date to a null result."""
+
     impl = Date
     cache_ok = True
 
-    def process_bind_param(self, value, dialect):
-        return value  # normal binding for insert/update
+    def process_bind_param(
+        self,
+        value: datetime.date | None,
+        dialect: Dialect,  # noqa: ARG002
+    ) -> datetime.date | None:
+        """Pass bound values through to the underlying SQL type."""
+        return value
 
-    def process_result_value(self, value, dialect):
-        if value is not None and str(value) == '0000-00-00':
+    def process_result_value(
+        self,
+        value: datetime.date | str | None,
+        dialect: Dialect,  # noqa: ARG002
+    ) -> datetime.date | str | None:
+        """Return null for the zero date sentinel."""
+        if value is not None and str(value) == "0000-00-00":
             return None
-        else:
-            return value
+        return value
