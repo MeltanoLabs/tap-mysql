@@ -206,7 +206,7 @@ class TapMySQL(SQLTap):
             config: The configuration for the connector.
         """
         if config.get("sqlalchemy_url"):
-            return cast(str, config["sqlalchemy_url"])
+            return cast("str", config["sqlalchemy_url"])
 
         sqlalchemy_url = URL.create(
             drivername="mysql+pymysql",
@@ -217,7 +217,7 @@ class TapMySQL(SQLTap):
             database=config["database"],
             query=config.get("sqlalchemy_options"),  # type: ignore[arg-type]
         )
-        return cast(str, sqlalchemy_url)
+        return cast("str", sqlalchemy_url)
 
     @cached_property
     def connector(self) -> MySQLConnector:
@@ -279,11 +279,6 @@ class TapMySQL(SQLTap):
         Returns:
             The new URL to connect to, using the tunnel.
         """
-        if key_data := ssh_config.get("private_key"):
-            private_key = self.guess_key_type(key_data)
-        else:
-            private_key = None
-
         remote_port = url.port if url.port is not None else DEFAULT_MYSQL_PORT
         self.ssh_tunnel: SSHTunnelForwarder = SSHTunnelForwarder(
             ssh_address_or_host=(ssh_config["host"], ssh_config["port"]),
